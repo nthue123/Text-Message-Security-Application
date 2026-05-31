@@ -1,108 +1,169 @@
-# 📡 Ứng dụng bảo mật tin nhắn văn bản với DES và RSA
+# Secure Text Messaging Application Using DES and RSA Encryption
 
-## 🚀 Giới thiệu
+## Overview
 
-Đây là **bài tập lớn môn An toàn và Bảo mật thông tin - Đề 18**, xây dựng hệ thống **ứng dụng chat bảo mật tin nhắn văn bản** nhằm đảm bảo:
+This project is a secure text messaging application that combines **DES (Data Encryption Standard)** and **RSA (Rivest–Shamir–Adleman)** cryptography to ensure confidentiality, integrity, and authenticity of transmitted messages.
 
-✅ **Bảo mật nội dung tin nhắn** bằng DES (CFB).  
-✅ **Xác thực danh tính** người gửi bằng RSA 2048-bit (OAEP + SHA-256).  
-✅ **Đảm bảo toàn vẹn dữ liệu** qua SHA-256.  
-✅ Giúp sinh viên hiểu cách ứng dụng mã hóa, chữ ký số, kiểm tra toàn vẹn trong thực tế.
+The application simulates communication between a sender and a receiver through a socket-based client-server architecture. A graphical user interface (GUI) built with Tkinter allows users to generate keys, encrypt messages, send data securely, decrypt received messages, and verify digital signatures.
 
----
-## 🛠️ Trình bày kỹ thuật
+## Features
 
-### 1️⃣ Cấu trúc dự án
-Dự án được tổ chức với các thành phần chính sau:
-- **`generate_keys_socket.py`**: Tạo cặp khóa RSA 2048-bit cho người gửi và người nhận.
-- **`keys.py`**: Tải các khóa RSA từ file PEM để sử dụng trong ứng dụng.
-- **`common.py`**: Chứa các hàm mã hóa DES, giải mã, tạo gói tin, và xác thực chữ ký số.
-- **`client_socket.py`**: Ứng dụng client với giao diện Tkinter, hỗ trợ nhập tin nhắn, mã hóa, ký số và gửi gói tin.
-- **`server_socket.py`**: Ứng dụng server với giao diện Tkinter, nhận gói tin, hiển thị nội dung mã hóa và giải mã.
+### Message Confidentiality
 
-### 2️⃣ Công nghệ sử dụng
+* Messages are encrypted using the **DES algorithm in CFB mode**.
+* A random DES session key and initialization vector (IV) are generated for each message.
 
-- **Ngôn ngữ:** Python
-- **Thư viện:** `socket`, `pycryptodome`, `hashlib`
-- **Mô hình:** Client-Server / P2P
+### Secure Key Exchange
 
-### 3️⃣ Các thuật toán triển khai
+* The DES session key is encrypted using the receiver's **RSA-2048 public key**.
+* Only the receiver can decrypt the DES key using their private key.
 
-- **DES (CFB):** Mã hóa/giải mã tin nhắn, tránh bị đọc lén.
-- **RSA 2048-bit:** Trao đổi khóa DES, ký số xác thực danh tính người gửi.
-- **SHA-256:** Tạo hash kiểm tra tính toàn vẹn tin nhắn.
+### Data Integrity
 
-### 4️⃣ Quy trình hoạt động
+* A **SHA-256 hash** is generated from the ciphertext.
+* The receiver verifies the hash before decryption to detect message tampering.
 
-1️⃣ **Handshake:** Client gửi "Hello!", server trả lời "Ready!", trao đổi public key RSA.  
-2️⃣ **Xác thực & trao khóa:** Client ký ID, mã hóa khóa DES bằng RSA gửi cho server.  
-3️⃣ **Mã hóa & gửi:** Client mã hóa tin nhắn bằng DES, tạo hash SHA-256, gửi kèm chữ ký RSA.  
-4️⃣ **Nhận & giải mã:** Server kiểm tra hash, xác thực chữ ký, giải mã hiển thị tin nhắn.
+### Authentication and Digital Signature
 
----
+* The sender signs their identity information using **RSA digital signatures (PKCS#1 v1.5)**.
+* The receiver verifies the signature using the sender's public key.
 
-## 🖥️ Hình ảnh minh họa
+### Graphical User Interface
 
-### ⚡ Sơ đồ hệ thống
+* Sender GUI for:
 
-<img src="anh/sodo.png" alt="Sơ đồ" width="300"/>
+  * Generating DES keys
+  * Establishing handshake
+  * Encrypting and sending messages
+* Receiver GUI for:
 
-### ⚡ Giao diện Client
+  * Receiving encrypted messages
+  * Decrypting messages
+  * Verifying digital signatures
 
-<img src="anh/giaodiengui.png" alt="Giao diện gửi" width="500"/>
-*Mô tả*: Giao diện client hiển thị các trường nhập ID, tin nhắn, khóa DES, và các nút để thực hiện handshake, mã hóa và gửi tin nhắn.
+## Technologies Used
 
-### ⚡ Giao diện Server
+ Python 3           
+## Project Structure
 
-<img src="anh/giaodiennhan.png" alt="Giao diện nhận" width="500"/>
-*Mô tả*: Giao diện server hiển thị tin nhắn mã hóa, chữ ký số, và nội dung đã giải mã sau khi xác thực.
+```text
+BTL_ATBM/
+│
+├── client_socket.py          # Sender application
+├── server_socket.py          # Receiver application
+├── common.py                 # Cryptographic helper functions
+├── keys.py                   # Key loading module
+├── generate_keys_socket.py   # RSA key generation script
+│
+├── sender_private.pem
+├── sender_public.pem
+├── receiver_private.pem
+└── receiver_public.pem
+```
 
----
+## Installation
 
-## 💻 Hướng dẫn chạy
+### 1. Clone or Download the Project
 
-1️⃣ Cài thư viện:
+```bash
+git clone <repository-url>
+cd BTL_ATBM
+```
+
+### 2. Install Required Libraries
+
 ```bash
 pip install pycryptodome
 ```
 
-2️⃣ Khởi tạo và lấy khóa RSA
-```bash
-python generate_rsa_keys.py
-```
-Kết quả sẽ tạo ra 4 file:
-   - `sender_private.pem`: Khóa riêng của người gửi.
-   - `sender_public.pem`: Khóa công khai của người gửi.
-   - `receiver_private.pem`: Khóa riêng của người nhận.
-   - `receiver_public.pem`: Khóa công khai của người nhận.
+Tkinter is included by default in most Python installations.
 
-3️⃣ Chạy server:
+## How to Run
+
+### Step 1: Generate RSA Keys
+
+Run:
+
+```bash
+python generate_keys_socket.py
+```
+
+This generates:
+
+```text
+sender_private.pem
+sender_public.pem
+receiver_private.pem
+receiver_public.pem
+```
+
+### Step 2: Start the Receiver (Server)
+
+Open a terminal and run:
+
 ```bash
 python server_socket.py
 ```
 
-4️⃣ Chạy client:
+The server will listen on:
+
+```text
+127.0.0.1:65432
+```
+
+### Step 3: Start the Sender (Client)
+
+Open another terminal and run:
+
 ```bash
 python client_socket.py
 ```
 
-5️⃣ Nhập tin nhắn cần gửi, quan sát kết quả mã hóa, hash, chữ ký và nội dung nhận.
+### Step 4: Send Secure Messages
 
----
+1. Perform handshake.
+2. Generate a DES session key.
+3. Enter Sender ID.
+4. Enter the message.
+5. Click Send.
 
-## 🌱 Hướng phát triển
+### Step 5: Verify and Decrypt
 
-✅ Nâng cấp AES thay DES để tăng bảo mật.  
-✅ Xây dựng giao diện GUI Tkinter.  
-✅ Lưu lịch sử tin nhắn.  
-✅ Mở rộng gửi file hoặc voice chat bảo mật.
+On the receiver application:
 
----
+1. Verify the digital signature.
+2. Decrypt the message.
+3. View the original plaintext.
 
-## 🪪 Tác giả
+## Security Workflow
 
-- **Họ tên:** Nguyễn Thị Thùy Linh
-- **Lớp:** CNTT16-05
-- **Môn:** An toàn và Bảo mật thông tin
-- **GVHD:** Trần Đức Thắng
+```text
+Sender
+   │
+   ├── Generate DES Session Key
+   ├── Encrypt Message using DES-CFB
+   ├── Encrypt DES Key using RSA Public Key
+   ├── Sign Sender ID using RSA Private Key
+   └── Send Packet
+           │
+           ▼
+Receiver
+   │
+   ├── Verify SHA-256 Hash
+   ├── Verify RSA Signature
+   ├── Decrypt DES Key using RSA Private Key
+   └── Decrypt Message using DES-CFB
+```
+
+## Educational Purpose
+
+This project was developed for studying and demonstrating:
+
+* Symmetric encryption (DES)
+* Asymmetric encryption (RSA)
+* Digital signatures
+* Secure key exchange
+* Integrity verification using SHA-256
+* Socket programming in Python
+* Secure communication protocols
 
