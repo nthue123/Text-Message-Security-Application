@@ -2,102 +2,122 @@
 
 ## Overview
 
-This project is a secure text messaging application that combines **DES (Data Encryption Standard)** and **RSA (Rivest–Shamir–Adleman)** cryptography to ensure confidentiality, integrity, and authenticity of transmitted messages.
+This project is a secure text messaging application developed in Python that demonstrates the implementation of hybrid cryptography in client-server communication.
 
-The application simulates communication between a sender and a receiver through a socket-based client-server architecture. A graphical user interface (GUI) built with Tkinter allows users to generate keys, encrypt messages, send data securely, decrypt received messages, and verify digital signatures.
+The system combines:
 
-## Features
+* **DES (Data Encryption Standard)** for message encryption.
+* **RSA (2048-bit)** for secure key exchange.
+* **SHA-256** for integrity verification.
+* **RSA Digital Signatures** for sender authentication.
 
-### Message Confidentiality
+The application provides a graphical user interface (GUI) using Tkinter, allowing users to securely exchange encrypted messages over a network.
 
-* Messages are encrypted using the **DES algorithm in CFB mode**.
-* A random DES session key and initialization vector (IV) are generated for each message.
+---
 
-### Secure Key Exchange
-
-* The DES session key is encrypted using the receiver's **RSA-2048 public key**.
-* Only the receiver can decrypt the DES key using their private key.
-
-### Data Integrity
-
-* A **SHA-256 hash** is generated from the ciphertext.
-* The receiver verifies the hash before decryption to detect message tampering.
-
-### Authentication and Digital Signature
-
-* The sender signs their identity information using **RSA digital signatures (PKCS#1 v1.5)**.
-* The receiver verifies the signature using the sender's public key.
-
-### Graphical User Interface
-
-* Sender GUI for:
-
-  * Generating DES keys
-  * Establishing handshake
-  * Encrypting and sending messages
-* Receiver GUI for:
-
-  * Receiving encrypted messages
-  * Decrypting messages
-  * Verifying digital signatures
 
 ## Technologies Used
 
- Python 3           
+| Technology         | Purpose                             |
+| ------------------ | ----------------------------------- |
+| Python 3           | Core programming language           |
+| Tkinter            | GUI development                     |
+| Socket Programming | Client-server communication         |
+| PyCryptodome       | Cryptographic operations            |
+| DES-CFB            | Symmetric encryption                |
+| RSA 2048-bit       | Key exchange and digital signatures |
+| SHA-256            | Integrity verification              |
+| Base64             | Data encoding                       |
+
+---
+
 ## Project Structure
 
 ```text
-BTL_ATBM/
+Text-Message-Security-Application/
 │
-├── client_socket.py          # Sender application
-├── server_socket.py          # Receiver application
-├── common.py                 # Cryptographic helper functions
-├── keys.py                   # Key loading module
-├── generate_keys_socket.py   # RSA key generation script
+├── text message/
+│   ├── client_socket.py
+│   ├── server_socket.py
+│   ├── common.py
+│   ├── keys.py
+│   ├── generate_keys_socket.py
+│   ├── sender_private_key.pem
+│   ├── sender_public_key.pem
+│   ├── receiver_private_key.pem
+│   └── receiver_public_key.pem
 │
-├── sender_private.pem
-├── sender_public.pem
-├── receiver_private.pem
-└── receiver_public.pem
+└── README.md
 ```
+
+### File Description
+
+| File                    | Description                         |
+| ----------------------- | ----------------------------------- |
+| client_socket.py        | Sender-side application             |
+| server_socket.py        | Receiver-side application           |
+| common.py               | Encryption and decryption utilities |
+| keys.py                 | RSA key management functions        |
+| generate_keys_socket.py | RSA key generation script           |
+| *.pem                   | RSA public and private key files    |
+
+---
 
 ## Installation
 
-### 1. Clone or Download the Project
+### Clone the Repository
 
 ```bash
-git clone <repository-url>
-cd BTL_ATBM
+git clone https://github.com/nthue123/Text-Message-Security-Application.git
+cd Text-Message-Security-Application
 ```
 
-### 2. Install Required Libraries
+### Create a Virtual Environment (Optional)
+
+#### Windows
+
+```bash
+python -m venv venv
+venv\Scripts\activate
+```
+
+#### Linux/macOS
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### Install Required Dependencies
 
 ```bash
 pip install pycryptodome
 ```
 
-Tkinter is included by default in most Python installations.
+---
 
-## How to Run
+## Usage
 
 ### Step 1: Generate RSA Keys
 
-Run:
+Navigate to the project directory and run:
 
 ```bash
 python generate_keys_socket.py
 ```
 
-This generates:
+This will generate:
 
 ```text
-sender_private.pem
-sender_public.pem
-receiver_private.pem
-receiver_public.pem
+sender_private_key.pem
+sender_public_key.pem
+receiver_private_key.pem
+receiver_public_key.pem
 ```
 
-### Step 2: Start the Receiver (Server)
+---
+
+### Step 2: Start the Receiver
 
 Open a terminal and run:
 
@@ -105,13 +125,11 @@ Open a terminal and run:
 python server_socket.py
 ```
 
-The server will listen on:
+The server will start listening for incoming connections.
 
-```text
-127.0.0.1:65432
-```
+---
 
-### Step 3: Start the Sender (Client)
+### Step 3: Start the Sender
 
 Open another terminal and run:
 
@@ -119,51 +137,69 @@ Open another terminal and run:
 python client_socket.py
 ```
 
-### Step 4: Send Secure Messages
+The sender interface will appear.
 
-1. Perform handshake.
-2. Generate a DES session key.
-3. Enter Sender ID.
-4. Enter the message.
-5. Click Send.
+---
+
+### Step 4: Send an Encrypted Message
+
+1. Generate a DES key.
+2. Perform the handshake process.
+3. Enter the sender ID.
+4. Type a message.
+5. Click the Send button.
+
+---
 
 ### Step 5: Verify and Decrypt
 
-On the receiver application:
+On the receiver side:
 
 1. Verify the digital signature.
-2. Decrypt the message.
-3. View the original plaintext.
+2. Validate message integrity.
+3. Decrypt the received message.
+4. View the original plaintext content.
 
-## Security Workflow
+---
+
+## Communication Workflow
 
 ```text
 Sender
    │
    ├── Generate DES Session Key
-   ├── Encrypt Message using DES-CFB
-   ├── Encrypt DES Key using RSA Public Key
-   ├── Sign Sender ID using RSA Private Key
-   └── Send Packet
-           │
-           ▼
+   │
+   ├── Encrypt Message Using DES
+   │
+   ├── Encrypt DES Key Using RSA Public Key
+   │
+   ├── Generate Digital Signature
+   │
+   └── Send Data Packet
+                 │
+                 ▼
 Receiver
    │
    ├── Verify SHA-256 Hash
+   │
    ├── Verify RSA Signature
-   ├── Decrypt DES Key using RSA Private Key
-   └── Decrypt Message using DES-CFB
+   │
+   ├── Decrypt DES Key Using RSA Private Key
+   │
+   └── Decrypt Message
 ```
 
-## Educational Purpose
+---
 
-This project was developed for studying and demonstrating:
+## Security Concepts Demonstrated
 
-* Symmetric encryption (DES)
-* Asymmetric encryption (RSA)
-* Digital signatures
-* Secure key exchange
-* Integrity verification using SHA-256
-* Socket programming in Python
-* Secure communication protocols
+This project demonstrates the practical implementation of:
+
+* Symmetric Encryption (DES)
+* Asymmetric Encryption (RSA)
+* Hybrid Cryptography
+* Secure Key Exchange
+* Digital Signatures
+* Data Integrity Verification
+* Client-Server Communication Security
 
